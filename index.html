@@ -1,0 +1,1036 @@
+<html><head><title>☁️ Skydreams</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: impact, 'arial black', sans-serif;
+  }
+  #overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 14, 30, 0.58);
+    backdrop-filter: blur(4px);
+    z-index: 10;
+    color: #fff;
+    text-align: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  #overlay.hidden {
+    display: none;
+  }
+  .panel {
+    background: rgba(16, 22, 46, 0.92);
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    padding: 24px 32px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 46px;
+    letter-spacing: 3px;
+    text-shadow: 3px 3px 0 #ff2a85, 6px 6px 0 rgba(0, 0, 0, 0.5);
+  }
+  .stats {
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    margin: 10px 0 14px;
+    color: #ffe66d;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
+  }
+  .controls-hint {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: #d8e2ff;
+    margin: 0 0 16px;
+    line-height: 1.5;
+  }
+  .ready-banner {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .ready-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .ready-yes {
+    background: #4ef2b0;
+    color: #0b241b;
+  }
+  .ready-no {
+    background: #ffd166;
+    color: #291d00;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: impact, 'arial black', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #10162e;
+    background: linear-gradient(135deg, #7ef9ff, #ff7eb3);
+    box-shadow: 0 4px 0 #b84278, 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  button.secondary {
+    background: linear-gradient(135deg, #ffe66d, #7ef9ff);
+    box-shadow: 0 4px 0 #3f8899, 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+  button.ready-btn {
+    background: linear-gradient(135deg, #72efdd, #64dfdf);
+    box-shadow: 0 4px 0 #2b7a78, 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+  button.small-btn {
+    font-size: 15px;
+    padding: 8px 14px;
+  }
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  button:active:not(:disabled) {
+    transform: translateY(3px);
+  }
+  #friend-box {
+    display: none;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: system-ui, -apple-system, sans-serif;
+    text-align: left;
+    font-size: 13px;
+  }
+  #friend-box.open {
+    display: block;
+  }
+  .field-group {
+    margin-bottom: 10px;
+  }
+  .field-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #d8e2ff;
+  }
+  .row-inline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .id-badge {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #7ef9ff;
+    word-break: break-all;
+  }
+  input {
+    flex: 1;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+  }
+  input.mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  #mp-status {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #ffe66d;
+    min-height: 18px;
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
+</head><body>
+<div id="overlay">
+  <div class="panel">
+    <h1 id="overlay-title">SKYDREAMS</h1>
+    <div id="overlay-stats" class="stats" style="display: none;"></div>
+
+    <div class="ready-banner" id="ready-banner">
+      <div>
+        <strong>Get Ready Checklist:</strong>
+        <span id="my-ready-pill" class="ready-pill ready-no">NOT READY</span>
+        <span id="friend-ready-pill" class="ready-pill ready-no" style="display: none;">FRIEND: NOT READY</span>
+      </div>
+      <div id="room-summary" style="margin-top: 4px; color: #b8c7f0;">Mode: Solo / Ready Lobby</div>
+    </div>
+
+    <p class="controls-hint">
+      <b>A / D</b> or <b>Left / Right Arrow</b> to move &bull; <b>W</b> or <b>Up Arrow</b> to jump &bull; <b>R</b> to restart
+    </p>
+
+    <div class="btn-row">
+      <button id="ready-btn" class="ready-btn" type="button">I'M READY</button>
+      <button id="action-btn" type="button">START RACE</button>
+      <button id="friend-btn" class="secondary" type="button">FRIEND ROOM</button>
+    </div>
+
+    <div id="friend-box">
+      <div class="field-group">
+        <label for="player-name-input">Your Name</label>
+        <input id="player-name-input" type="text" maxlength="18" value="Player 1" placeholder="Enter your name" />
+      </div>
+
+      <div class="field-group">
+        <label for="room-name-input">Room Name (Host sets room name; Host Peer ID is the Room ID)</label>
+        <div class="row-inline">
+          <input id="room-name-input" type="text" maxlength="24" value="Sky Arena" placeholder="Name your room" />
+          <button id="create-room-btn" class="small-btn secondary" type="button">CREATE ROOM</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Host Room / Peer ID</label>
+        <div class="row-inline">
+          <div id="room-peer-id" class="id-badge">Click CREATE ROOM to generate host Peer ID</div>
+          <button id="copy-id-btn" class="small-btn secondary" type="button">COPY</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="join-room-input">Join a Friend's Room (Paste Host's Peer ID)</label>
+        <div class="row-inline">
+          <input id="join-room-input" class="mono" type="text" placeholder="Paste host Peer ID to join" />
+          <button id="join-room-btn" class="small-btn" type="button">JOIN ROOM</button>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-bottom: 4px;">
+        <label for="render-server-input">Optional Render Server URL / Host (leave blank for default PeerJS cloud)</label>
+        <input id="render-server-input" class="mono" type="text" placeholder="e.g. your-app.onrender.com" />
+      </div>
+
+      <div id="mp-status"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+SKYDREAMS 🌈 A 1K DEMO FEVER DREAM
+COPYRIGHT 2026 ☁️ KILLED BY A PIXEL
+Made by Frank Force for JS1024 2026
+https://js1024.fun/demos/2026/25/readme
+
+An endless race in the sky inspired by 90's 3D games like sky roads, marble madness, and sonic 3d. My goal was to create a dreamlike experience with full resolution full speed graphics that would be easy to pick up and play.
+
+Features
+- 3D rendering system
+- procedurally generated levels
+- level increases in difficulty over time
+- 3D player sphere with shadow
+- mouse controls
+- colorful sky with stars
+*/
+
+'use strict';
+
+// js1024 shim
+const a = document.createElement('canvas');
+const c = a.getContext("2d");
+document.body.appendChild(a);
+document.body.style.margin = '0';
+a.width = innerWidth;
+a.height = innerHeight;
+
+////////////////////////////////////////////////
+
+const ENHANCED = 1;      // keyboard and touch
+const test = 0;          // test stuff
+const cameraInFront = 3; // camera distance
+const F = .7;            // focal length
+
+// locals (remove from minified)
+let i, j, r, p, s, px, py;
+let ax, ay, bx, by, ex, ey, fx, fy;
+let mouseJustPressed, mouseMode, keyInput;
+
+// game state: 'ready' | 'playing' | 'gameover'
+let gameState = 'ready';
+
+// deterministic seed RNG so friend matches share identical tracks
+let matchSeed = 133742;
+let rngState = matchSeed >>> 0;
+let setMatchSeed = (seed) =>
+{
+    matchSeed = (seed >>> 0) || 133742;
+    rngState = matchSeed;
+};
+let nextRand = () =>
+{
+    rngState = (rngState + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+// game variables
+let x=0, y=0, z=0, vy=0; // ship
+let trackGap = 0;        // track gap
+let mouseDown = 0;       // jump / action held
+let trackSx = 3;         // track start x
+let trackSw = 3;         // track width
+let mouseX = a.width/2;  // mouse
+let trackRows = [];      // track
+
+// ready & multiplayer state
+let myReady = false;
+let isHost = false;
+let roomName = 'Sky Arena';
+let peer = null;
+let conn = null;
+let myPeerId = '';
+let friendData = {
+    name: 'Friend',
+    x: 0,
+    y: 0,
+    z: 0,
+    alive: true,
+    ready: false,
+    active: false
+};
+let lastSyncMS = 0;
+
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlay-title');
+const overlayStats = document.getElementById('overlay-stats');
+const myReadyPill = document.getElementById('my-ready-pill');
+const friendReadyPill = document.getElementById('friend-ready-pill');
+const roomSummary = document.getElementById('room-summary');
+const readyBtn = document.getElementById('ready-btn');
+const actionBtn = document.getElementById('action-btn');
+const friendBtn = document.getElementById('friend-btn');
+const friendBox = document.getElementById('friend-box');
+const playerNameInput = document.getElementById('player-name-input');
+const roomNameInput = document.getElementById('room-name-input');
+const roomPeerIdEl = document.getElementById('room-peer-id');
+const copyIdBtn = document.getElementById('copy-id-btn');
+const joinRoomInput = document.getElementById('join-room-input');
+const joinRoomBtn = document.getElementById('join-room-btn');
+const renderServerInput = document.getElementById('render-server-input');
+const mpStatusEl = document.getElementById('mp-status');
+
+let getMyName = () => (playerNameInput.value || 'Player').trim() || 'Player';
+let getRoomName = () => (roomNameInput.value || 'Sky Arena').trim() || 'Sky Arena';
+
+let setMpStatus = (msg) =>
+{
+    mpStatusEl.textContent = msg;
+};
+
+let sendPeerMsg = (payload) =>
+{
+    if (conn && conn.open)
+    {
+        conn.send(payload);
+    }
+};
+
+let refreshReadyUI = () =>
+{
+    myReadyPill.textContent = myReady ? 'READY' : 'NOT READY';
+    myReadyPill.className = 'ready-pill ' + (myReady ? 'ready-yes' : 'ready-no');
+
+    if (friendData.active)
+    {
+        friendReadyPill.style.display = 'inline-block';
+        friendReadyPill.textContent = `${friendData.name}: ${friendData.ready ? 'READY' : 'NOT READY'}`;
+        friendReadyPill.className = 'ready-pill ' + (friendData.ready ? 'ready-yes' : 'ready-no');
+        const hostIdDisplay = isHost ? myPeerId : (conn ? conn.peer : 'Connected');
+        roomSummary.textContent = `Room: "${roomName}"  •  Host Peer ID: ${hostIdDisplay}`;
+    }
+    else
+    {
+        friendReadyPill.style.display = 'none';
+        roomSummary.textContent = isHost && myPeerId
+            ? `Room: "${roomName}"  •  Waiting for friend on Peer ID: ${myPeerId}`
+            : 'Mode: Solo / Get Ready before clicking START RACE';
+    }
+
+    // Require player to mark Ready first, and if connected to a friend, both must be Ready to start
+    const canStart = myReady && (!friendData.active || friendData.ready);
+    actionBtn.disabled = !canStart;
+};
+
+let setupConnection = (newConn, hostRole) =>
+{
+    if (conn && conn !== newConn)
+    {
+        conn.close();
+    }
+    conn = newConn;
+    isHost = hostRole;
+    friendData.active = true;
+    friendData.ready = false;
+    refreshReadyUI();
+
+    conn.on('open', () =>
+    {
+        setMpStatus(`Connected in room "${roomName}"! Mark READY and click START RACE.`);
+        sendPeerMsg({
+            type: 'hello',
+            name: getMyName(),
+            roomName: getRoomName(),
+            ready: myReady
+        });
+        refreshReadyUI();
+    });
+
+    conn.on('data', (msg) =>
+    {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'hello')
+        {
+            friendData.name = (msg.name || 'Friend').toString().slice(0, 18);
+            if (msg.roomName) roomName = msg.roomName.toString().slice(0, 24);
+            friendData.ready = Boolean(msg.ready);
+            friendData.active = true;
+            setMpStatus(`${friendData.name} joined room "${roomName}".`);
+            refreshReadyUI();
+        }
+        else if (msg.type === 'ready_state')
+        {
+            friendData.ready = Boolean(msg.ready);
+            if (msg.name) friendData.name = msg.name.toString().slice(0, 18);
+            refreshReadyUI();
+        }
+        else if (msg.type === 'start_match')
+        {
+            friendData.x = 0;
+            friendData.y = 0;
+            friendData.z = 0;
+            friendData.alive = true;
+            launchRace(msg.seed);
+        }
+        else if (msg.type === 'state')
+        {
+            friendData.x = Number(msg.x) || 0;
+            friendData.y = Number(msg.y) || 0;
+            friendData.z = Number(msg.z) || 0;
+            friendData.alive = Boolean(msg.alive);
+            friendData.active = true;
+        }
+    });
+
+    conn.on('close', () =>
+    {
+        friendData.active = false;
+        friendData.ready = false;
+        setMpStatus('Friend disconnected.');
+        refreshReadyUI();
+    });
+
+    conn.on('error', () =>
+    {
+        setMpStatus('Connection error with friend.');
+    });
+};
+
+let parseRenderServerOptions = () =>
+{
+    const raw = renderServerInput.value.trim();
+    if (!raw) return null;
+    try
+    {
+        const url = new URL(raw.includes('://') ? raw : 'https://' + raw);
+        const isSecure = url.protocol === 'https:' || url.protocol === 'wss:';
+        const port = url.port ? Number(url.port) : (isSecure ? 443 : 80);
+        return {
+            host: url.hostname,
+            port,
+            path: url.pathname && url.pathname !== '/' ? url.pathname : '/peerjs',
+            secure: isSecure
+        };
+    }
+    catch (_)
+    {
+        return {
+            host: raw,
+            port: 443,
+            path: '/peerjs',
+            secure: true
+        };
+    }
+};
+
+let createHostRoom = () =>
+{
+    if (typeof Peer === 'undefined') return;
+    roomName = getRoomName();
+    isHost = true;
+    myReady = false;
+    friendData.ready = false;
+
+    if (peer)
+    {
+        peer.destroy();
+        peer = null;
+    }
+
+    const serverOpts = parseRenderServerOptions();
+    setMpStatus(serverOpts ? `Creating host room on ${serverOpts.host}...` : 'Creating host room with Peer ID...');
+    peer = serverOpts ? new Peer(serverOpts) : new Peer();
+
+    peer.on('open', (id) =>
+    {
+        myPeerId = id;
+        roomPeerIdEl.textContent = id;
+        setMpStatus(`Room "${roomName}" created! Share Peer ID "${id}" with your friend.`);
+        refreshReadyUI();
+    });
+
+    peer.on('connection', (incomingConn) =>
+    {
+        setMpStatus(`Friend connecting to room "${roomName}"...`);
+        setupConnection(incomingConn, true);
+    });
+
+    peer.on('error', (err) =>
+    {
+        setMpStatus('PeerJS error: ' + (err && err.type ? err.type : 'check server or network'));
+    });
+};
+
+let joinFriendRoom = () =>
+{
+    if (typeof Peer === 'undefined') return;
+    const targetPeerId = joinRoomInput.value.trim();
+    if (!targetPeerId)
+    {
+        setMpStatus('Paste your friend\'s Host Peer ID first.');
+        return;
+    }
+
+    isHost = false;
+    myReady = false;
+    friendData.ready = false;
+
+    if (peer)
+    {
+        peer.destroy();
+        peer = null;
+    }
+
+    const serverOpts = parseRenderServerOptions();
+    setMpStatus('Connecting to host Peer ID ' + targetPeerId + '...');
+    peer = serverOpts ? new Peer(serverOpts) : new Peer();
+
+    peer.on('open', (id) =>
+    {
+        myPeerId = id;
+        roomPeerIdEl.textContent = targetPeerId;
+        const outgoing = peer.connect(targetPeerId, { reliable: true });
+        setupConnection(outgoing, false);
+    });
+
+    peer.on('error', (err) =>
+    {
+        setMpStatus('PeerJS error: ' + (err && err.type ? err.type : 'check Peer ID or network'));
+    });
+};
+
+friendBtn.addEventListener('click', (e) =>
+{
+    e.stopPropagation();
+    friendBox.classList.toggle('open');
+    if (friendBox.classList.contains('open') && !peer)
+    {
+        createHostRoom();
+    }
+});
+
+createRoomBtn.addEventListener('click', (e) =>
+{
+    e.stopPropagation();
+    createHostRoom();
+});
+
+joinRoomBtn.addEventListener('click', (e) =>
+{
+    e.stopPropagation();
+    joinFriendRoom();
+});
+
+copyIdBtn.addEventListener('click', (e) =>
+{
+    e.stopPropagation();
+    const idToCopy = isHost ? myPeerId : (joinRoomInput.value.trim() || myPeerId);
+    if (!idToCopy) return;
+    navigator.clipboard?.writeText(idToCopy);
+    setMpStatus('Copied Peer ID: ' + idToCopy);
+});
+
+readyBtn.addEventListener('click', (e) =>
+{
+    e.stopPropagation();
+    myReady = !myReady;
+    sendPeerMsg({ type: 'ready_state', ready: myReady, name: getMyName() });
+    refreshReadyUI();
+});
+
+// set draw color
+let hsl = (h, s, l, a=1)=> 
+    c.fillStyle = `hsl(${h},${s}%,${l}%,${a})`;
+
+// project point to screen
+let P = (px, py, dz) =>
+    [a.width/2 + 
+    (px-x+(dz-cameraInFront)**2/50*Math.cos((z+dz)/49))*a.height*F/dz,
+    a.height/2 - (py-2+dz*dz/50)*a.height*F/dz, a.height*F/dz];
+
+// check if jump key (W or Up Arrow) is active
+let isJumpHeld = () =>
+    Boolean(keyInput['w'] || keyInput['W'] || keyInput['ArrowUp']);
+
+// enter get-ready state on homepage or after game over
+let enterReadyScreen = (isGameOver = false) =>
+{
+    x = y = z = vy = trackGap = 0;
+    trackSx = trackSw = 3;
+    trackRows = [];
+    myReady = false;
+    friendData.ready = false;
+    friendData.x = 0;
+    friendData.y = 0;
+    friendData.z = 0;
+    friendData.alive = true;
+    gameState = 'ready';
+
+    if (isGameOver)
+    {
+        overlayTitle.textContent = 'GAME OVER';
+        overlayStats.style.display = 'block';
+    }
+    else
+    {
+        overlayTitle.textContent = 'SKYDREAMS';
+        overlayStats.style.display = 'none';
+    }
+
+    actionBtn.textContent = 'START RACE';
+    refreshReadyUI();
+    overlay.classList.remove('hidden');
+};
+
+// launch race once ready
+let launchRace = (customSeed = null) =>
+{
+    if (customSeed !== null)
+    {
+        setMatchSeed(customSeed);
+    }
+    else
+    {
+        setMatchSeed(((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0) || 133742);
+    }
+    x = y = z = vy = trackGap = 0;
+    trackSx = trackSw = 3;
+    trackRows = [];
+    friendData.x = 0;
+    friendData.y = 0;
+    friendData.z = 0;
+    friendData.alive = true;
+    mouseMode = 0; // keyboard controls active from the start
+    gameState = 'playing';
+    overlay.classList.add('hidden');
+    a.focus();
+};
+
+actionBtn.addEventListener('click', (e) =>
+{
+    e.stopPropagation();
+    if (actionBtn.disabled) return;
+    if (conn && conn.open)
+    {
+        const seed = ((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0) || 424242;
+        sendPeerMsg({ type: 'start_match', seed });
+        launchRace(seed);
+    }
+    else
+    {
+        launchRace();
+    }
+});
+
+// trigger game over and open ready/play-again screen
+let showGameOver = () =>
+{
+    if (gameState === 'gameover') return;
+    const finalStage = (z >> 7) + 1;
+    const finalDist = z | 0;
+    sendPeerMsg({ type: 'state', x, y, z, alive: false });
+    let friendSummary = friendData.active ? `  •  ${friendData.name}: ${friendData.z | 0}m` : '';
+    overlayStats.textContent = `STAGE ${finalStage}  •  DIST ${finalDist}m${friendSummary}`;
+    gameState = 'gameover';
+    enterReadyScreen(true);
+};
+
+// draw friend's sphere when within visible camera range
+let drawFriend = () =>
+{
+    if (!friendData.active || !friendData.alive) return;
+    let dz = friendData.z - z + cameraInFront;
+    if (dz <= 0.4 || dz > 40) return;
+
+    for (i = 36; i--;)
+    {
+        hsl(200 - i * 2, 95, 70 - i * .8, 0.55);
+        [px, py, s] = P(friendData.x + .06 - i * .002, friendData.y + .35 - i * .002, dz);
+        c.ellipse(px, py, i * s / 140, i * s / 140, 0, 0, 9);
+        c.beginPath(c.fill());
+    }
+
+    [px, py, s] = P(friendData.x, friendData.y + .75, dz);
+    c.font = 'bold 16px sans-serif';
+    c.fillStyle = '#fff';
+    c.fillText(`${friendData.name} (${friendData.z | 0}m)`, px - 42, py);
+};
+
+// main loop
+let update = () =>
+{
+    // background
+    for(i=500; i--;)
+    {
+        // sky
+        hsl(170+i/9+z, 70, 70-i/9);
+        c.fillRect(0, a.height*i/500, a.width, a.height/250);
+        
+        // stars
+        hsl(0, 0, 99);
+        c.fillRect((i*i + z*i/99)%a.width, i**3.3%a.height, i%4*a.height/500, i%4*a.height/500);
+    }
+
+    // track, far to near
+    for (r = z+40|0; r > z; r--)
+    {
+        // create new track rows if needed
+        for (i = trackRows.length; i <= r; )
+        {
+            // randomize new segment using deterministic match seed
+            if (trackGap < -8 & nextRand() < Math.min(.2,i/1e4))
+            {
+                // sometimes a gap
+                trackGap = 2 + Math.min(4, i/400);
+            }
+            if (nextRand() < .1)
+            {
+                // new span width 2-4
+                trackSw = 2 + nextRand()*3|0;
+                trackSx = Math.max(0, Math.min(7-trackSw, trackSx - 2 + nextRand()*5|0));
+            }
+            trackGap--;
+
+            // create the row
+            trackRows[i++] = p = [];
+            for (j = 7; j--;)
+            {
+                p[j] = i < 35 // start area
+                    | nextRand() > .9 // pillar
+                    | trackGap < 0 // gap
+                    & trackSx <= j & j < trackSx + trackSw // track
+                    & nextRand() > Math.min(.2,z/1e4); // random holes
+            }
+        }
+        // draw the track row
+        for (j = 2; j--;)
+        for (i = 7; i--;)
+        {
+            if (trackRows[r][i])
+            {
+                // calculate grid points
+                [ax, ay] = P(i-3.5, 0, r-z);
+                [bx, by] = P(i-2.5, 0, r-z);
+                [ex, ey] = P(i-3.5, 0, r-z+1);
+                [fx, fy] = P(i-2.5, 0, r-z+1);
+
+                // draw the track tile
+                if (j)
+                {
+                    // back and sides
+                    hsl(99+(r>>7)*70, 60, 30+(r+i&1)*9);
+                    c.fillRect(ex,ey,fx-ex,(40-r+z)/30*a.height);
+                }
+                else
+                {
+                    // front
+                    hsl(99+(r>>7)*70, 60, 9+(r+i&1)*5);
+                    c.fillRect(ax,ay,bx-ax,(40-r+z)/30*a.height);
+
+                    // top
+                    hsl(99+(r>>7)*70, 60, 60+(r+i&1)*30);
+                    c.lineTo(ax, ay); c.lineTo(bx, by);
+                    c.lineTo(fx, fy); c.lineTo(ex, ey); 
+                    c.beginPath(c.fill());
+                }
+            }
+        }
+    }
+
+    // draw friend racer in 3D space
+    drawFriend();
+
+    // draw player
+    if (y >= 0 & trackRows[z+cameraInFront|0][Math.round(x+3)])
+    {
+        // draw player shadow
+        hsl(0, 0, 0, .5);
+        [px, py, s] = P(x, 0, cameraInFront);
+        c.ellipse(px, py, s/4, s/9, 0, 0, 9);
+        c.beginPath(c.fill());
+    }
+    for (i = 99; i--;)
+    {
+        // draw player
+        hsl(z/9-i/3, 90, 99-i*.7);
+        [px, py, s] = P(x+.1-i/1e3, y+.35-i/1e3, cameraInFront);
+        c.ellipse(px, py, i*s/300, i*s/300, 0, 0, 9);
+        c.beginPath(c.fill());
+    }
+
+    // update player only while actively playing
+    if (gameState === 'playing')
+    {
+        if (y > -4)
+        {
+            // update physics
+            if (ENHANCED)
+            {
+                if (mouseMode)
+                    x += mouseX/a.width/2 - .25;
+                else
+                {
+                    // keyboard controls (A/D or Left/Right arrows)
+                    if (keyInput['d'] || keyInput['D'] || keyInput['ArrowRight'])
+                        x += .1;
+                    if (keyInput['a'] || keyInput['A'] || keyInput['ArrowLeft'])
+                        x -= .1;
+                }
+            }
+            else
+                x += mouseX/a.width/2 - .25;
+            y += vy -= .006;
+
+            // ramp up speed
+            z += Math.min(.5, .2 + z/5e3);
+            if (test) z += .5
+
+            // check if close enough to land
+            if (y < 0 & y > -.3 & 
+                trackRows[z+cameraInFront|0][Math.round(x+3)])
+            {
+                // land and jump on W or Up Arrow (or mouse hold)
+                let jumpBoost = (mouseDown || isJumpHeld()) ? .1 : 0;
+                y = jumpBoost;
+                vy = jumpBoost;
+                if (ENHANCED && window.ontouchstart !== undefined)
+                    mouseDown = 0; // touch jump
+            }
+            if (test && y < 0 & vy < 0)
+                y = vy = 0;
+
+            // send state to connected friend (~30 times/sec)
+            const now = performance.now();
+            if (conn && conn.open && now - lastSyncMS > 33)
+            {
+                lastSyncMS = now;
+                sendPeerMsg({ type: 'state', x, y, z, alive: true });
+            }
+        }
+        else
+        {
+            showGameOver();
+        }
+    }
+
+    if (ENHANCED)
+        mouseJustPressed = 0;
+
+    // hud: display current stage and distance traveled
+    let stage = (z >> 7) + 1;
+    let distance = z | 0;
+    c.font = 'bold 36px impact, sans-serif';
+    for (i = 6; i--;)
+    {
+        // match the drop-shadow color to the current stage's track hue
+        hsl(99 + (stage - 1) * 70, 80, i ? 35 : 100);
+        c.fillText('STAGE ' + stage, 20 + i, 50 + i);
+        c.fillText('DIST ' + distance + 'm', 20 + i, 95 + i);
+    }
+
+    if (friendData.active)
+    {
+        c.font = 'bold 20px impact, sans-serif';
+        c.fillStyle = '#7ef9ff';
+        const fText = friendData.alive
+            ? `${friendData.name}: ${friendData.z | 0}m`
+            : `${friendData.name} FELL AT ${friendData.z | 0}m`;
+        c.fillText(fText, 22, 128);
+    }
+}
+
+// mouse controls
+onmousemove = e => mouseX = e.x;
+onmousedown = e => mouseDown = .1;
+onmouseup   = e => mouseDown = 0;
+
+if (!ENHANCED)
+    setInterval(update, 16); // 60 fps update
+else
+{
+    // enhanced rendering system for smoother frame rate
+    let frameTimeLastMS = 0, frameTimeBufferMS=0;
+    const updateAnimation = (frameTimeMS=0)=>
+    {
+        requestAnimationFrame(updateAnimation);
+        
+        // update time keeping
+        let frameTimeDeltaMS = frameTimeMS - frameTimeLastMS;
+        frameTimeLastMS = frameTimeMS;
+        frameTimeBufferMS += frameTimeDeltaMS;
+        frameTimeBufferMS = Math.min(frameTimeBufferMS, 50);
+
+        // apply time delta smoothing, improves smoothness of framerate in some browsers
+        let deltaSmooth = 0;
+        if (frameTimeBufferMS < 0 && frameTimeBufferMS > -9)
+        {
+            // force an update each frame if time is close enough (not just a fast refresh rate)
+            deltaSmooth = frameTimeBufferMS;
+            frameTimeBufferMS = 0;
+        }
+        
+        // update multiple frames if necessary in case of slow framerate
+        for (;frameTimeBufferMS >= 0; frameTimeBufferMS -= 1e3 / 60)
+            update();
+
+        // add the time smoothing back in
+        frameTimeBufferMS += deltaSmooth;
+    }
+
+    mouseMode = 0; // keyboard enabled from the start
+    keyInput = [];
+    onmousemove = e => mouseX = e.clientX;
+    onmousedown = e =>
+    {
+        if (gameState !== 'playing') return;
+        mouseDown = .1; 
+        mouseJustPressed = 1;
+        mouseMode = 1;
+    }
+
+    onkeydown = e=>
+    {
+        const k = e.key;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(k))
+            e.preventDefault();
+
+        if ((gameState === 'ready' || gameState === 'gameover') && k === 'Enter' && !actionBtn.disabled)
+        {
+            actionBtn.click();
+            return;
+        }
+
+        if (['a', 'A', 'd', 'D', 'ArrowLeft', 'ArrowRight', 'w', 'W', 'ArrowUp'].includes(k))
+            mouseMode = 0;
+
+        keyInput[k] = 1;
+        if (k === 'r' || k === 'R')
+        {
+            enterReadyScreen(false);
+        }
+        if (k === 'ArrowUp' || k === 'w' || k === 'W')
+        {
+            mouseDown = .1; 
+            mouseJustPressed = 1;
+        }
+    }
+    onkeyup = e=>
+    {
+        const k = e.key;
+        keyInput[k] = 0;
+        if ((k === 'ArrowUp' || k === 'w' || k === 'W') && !isJumpHeld())
+        {
+            mouseDown = 0; 
+        }
+    }
+
+    onresize = e=>
+    {
+        a.width = innerWidth;
+        a.height = innerHeight;
+    }
+
+    // touch support
+    if (window.ontouchstart !== undefined)
+    {
+        // disable mobile text selection, long-press callout/magnifier, and touch gestures
+        for (const el of [document.documentElement, document.body, a])
+        {
+            el.style.userSelect = el.style.webkitUserSelect = 'none';
+            el.style.webkitTouchCallout = 'none';
+            el.style.touchAction = 'none';
+        }
+
+        // simulate mouse down on touch start
+        ontouchstart = e=> { e.preventDefault(); onmouseup(); };
+        ontouchend = e=> { e.preventDefault(); onmousedown(); };
+        ontouchmove = e=>
+        {
+            e.preventDefault();
+            // simulate mouse move on touch move
+            for (const touch of e.touches)
+                onmousemove({ clientX: touch.clientX, clientY: touch.clientY });
+        }
+    }
+
+    refreshReadyUI();
+    updateAnimation();
+}
+
+</script></body></html>
