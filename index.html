@@ -1,4 +1,9 @@
-<html><head><title>☁️ Skydreams</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>☁️ Skydreams</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -183,7 +188,8 @@
   }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
-</head><body>
+</head>
+<body>
 <div id="overlay">
   <div class="panel">
     <h1 id="overlay-title">SKYDREAMS</h1>
@@ -240,7 +246,7 @@
 
       <div class="field-group" style="margin-bottom: 4px;">
         <label for="render-server-input">Optional Render Server URL / Host (leave blank for default PeerJS cloud)</label>
-        <input id="render-server-input" class="mono" type="text" placeholder="e.g. your-app.onrender.com" />
+        <input id="render-server-input" class="mono" type="text" value="skydreams.onrender.com" placeholder="e.g. skydreams.onrender.com" />
       </div>
 
       <div id="mp-status"></div>
@@ -352,6 +358,7 @@ const joinRoomInput = document.getElementById('join-room-input');
 const joinRoomBtn = document.getElementById('join-room-btn');
 const renderServerInput = document.getElementById('render-server-input');
 const mpStatusEl = document.getElementById('mp-status');
+const createRoomBtn = document.getElementById('create-room-btn');
 
 let getMyName = () => (playerNameInput.value || 'Player').trim() || 'Player';
 let getRoomName = () => (roomNameInput.value || 'Sky Arena').trim() || 'Sky Arena';
@@ -390,7 +397,6 @@ let refreshReadyUI = () =>
             : 'Mode: Solo / Get Ready before clicking START RACE';
     }
 
-    // Require player to mark Ready first, and if connected to a friend, both must be Ready to start
     const canStart = myReady && (!friendData.active || friendData.ready);
     actionBtn.disabled = !canStart;
 };
@@ -511,7 +517,7 @@ let createHostRoom = () =>
     }
 
     const serverOpts = parseRenderServerOptions();
-    setMpStatus(serverOpts ? `Creating host room on ${serverOpts.host}...` : 'Creating host room with Peer ID...');
+    setMpStatus(serverOpts ? `Creating host room on ${serverOpts.host} (may take ~30s if waking up)...` : 'Creating host room with Peer ID...');
     peer = serverOpts ? new Peer(serverOpts) : new Peer();
 
     peer.on('open', (id) =>
@@ -1032,5 +1038,6 @@ else
     refreshReadyUI();
     updateAnimation();
 }
-
-</script></body></html>
+</script>
+</body>
+</html>
