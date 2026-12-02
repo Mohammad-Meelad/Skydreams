@@ -205,7 +205,8 @@
     </div>
 
     <p class="controls-hint">
-      <b>A / D</b> or <b>Left / Right Arrow</b> to move &bull; <b>W</b> or <b>Up Arrow</b> to jump &bull; <b>R</b> to restart
+      <b>A / D</b> or <b>Left / Right Arrow</b> to move &bull; <b>W</b> or <b>Up Arrow</b> to jump &bull; <b>R</b> to restart<br>
+      Stage number = max consecutive blocks treated as jumpable bumps (Stage 1 = 1 block, Stage 2 = 2 blocks, etc.)
     </p>
 
     <div class="btn-row">
@@ -631,6 +632,19 @@ let P = (px, py, dz) =>
 let isJumpHeld = () =>
     Boolean(keyInput['w'] || keyInput['W'] || keyInput['ArrowUp']);
 
+// count consecutive open/missing blocks ahead in the current lane as "bump" count
+let getUpcomingBumpCount = (rowIdx, laneIdx, maxStageBumps) =>
+{
+    let bumps = 0;
+    for (let step = 0; step < maxStageBumps + 2; step++)
+    {
+        const row = trackRows[rowIdx + step];
+        if (!row || row[laneIdx]) break;
+        bumps++;
+    }
+    return bumps;
+};
+
 // enter get-ready state on homepage or after game over
 let enterReadyScreen = (isGameOver = false) =>
 {
@@ -840,6 +854,15 @@ let update = () =>
     // update player only while actively playing
     if (gameState === 'playing')
     {
+        const currentStage = (z >> 7) + 1;
+        const maxStageBumps = currentStage;
+        const currentRowIdx = z + cameraInFront | 0;
+        const currentLaneIdx = Math.round(x + 3);
+        const currentRow = trackRows[currentRowIdx];
+        const hasTileUnderfoot = Boolean(currentRow && currentRow[currentLaneIdx]);
+        const upcomingBumps = getUpcomingBumpCount(currentRowIdx, currentLaneIdx, maxStageBumps);
+        const isStageBump = !hasTileUnderfoot && upcomingBumps > 0 && upcomingBumps <= maxStageBumps;
+
         if (y > -4)
         {
             // update physics
@@ -864,9 +887,8 @@ let update = () =>
             z += Math.min(.5, .2 + z/5e3);
             if (test) z += .5
 
-            // check if close enough to land
-            if (y < 0 & y > -.3 & 
-                trackRows[z+cameraInFront|0][Math.round(x+3)])
+            // check if close enough to land on a tile or clear a stage bump
+            if (y < 0 & y > -.3 & (hasTileUnderfoot || isStageBump))
             {
                 // land and jump on W or Up Arrow (or mouse hold)
                 let jumpBoost = (mouseDown || isJumpHeld()) ? .1 : 0;
@@ -895,7 +917,7 @@ let update = () =>
     if (ENHANCED)
         mouseJustPressed = 0;
 
-    // hud: display current stage and distance traveled
+    // hud: display current stage, bump allowance, and distance traveled
     let stage = (z >> 7) + 1;
     let distance = z | 0;
     c.font = 'bold 36px impact, sans-serif';
@@ -907,6 +929,10 @@ let update = () =>
         c.fillText('DIST ' + distance + 'm', 20 + i, 95 + i);
     }
 
+    c.font = 'bold 18px impact, sans-serif';
+    c.fillStyle = '#ffe66d';
+    c.fillText(`BUMPS: UP TO ${stage} BLOCK${stage === 1 ? '' : 'S'}`, 22, 124);
+
     if (friendData.active)
     {
         c.font = 'bold 20px impact, sans-serif';
@@ -914,7 +940,7 @@ let update = () =>
         const fText = friendData.alive
             ? `${friendData.name}: ${friendData.z | 0}m`
             : `${friendData.name} FELL AT ${friendData.z | 0}m`;
-        c.fillText(fText, 22, 128);
+        c.fillText(fText, 22, friendData.active ? 150 : 128);
     }
 }
 
